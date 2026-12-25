@@ -66,8 +66,10 @@ cd rocksmith-linux-pipeasio-guitar-input-fix
 Two things it can't do for you, because they live in Steam's binary config and
 get wiped if Steam's running when you poke it:
 
-1. **Compatibility** → force **GE-Proton 11.x**. Tested on GE-Proton11-7.
-   Valve's 11.0-1+ should work. Should. Never played a song on it.
+1. **Compatibility** → force **GE-Proton 11.x**. Played on GE-Proton11-7.
+   GE-Proton11-19 loads the driver and streams audio in a test program, no
+   actual song yet. Valve's 11.0-1+ should work. Should. Proton Experimental
+   passes the same test, never played a song on it either.
    [Why GE](docs/gotchas.md).
 2. **Launch Options** → the script prints the exact line at the end, with your
    real home directory in it. Looks like this:
@@ -102,8 +104,8 @@ The fine print:
 - PipeASIO builds from the latest release tag, not whatever's on `HEAD` that
   morning.
 - Needs i686 **and** x86_64 MinGW gcc and g++. No Qt, no yaml-cpp, no
-  `pipeasio-settings`. You edit `~/.config/pipeasio/config.ini` and PipeASIO
-  re-reads it live.
+  `pipeasio-settings`. You edit `~/.config/pipeasio/config.ini` and
+  restart the game, because RS_ASIO ignores live changes.
 - `config.ini` gets written once. Reruns leave it alone, so your tweaks survive
   updates. Delete it and rerun to detect again.
 - No Real Tone cable? `input_device` stays empty and PipeASIO uses your PipeWire
@@ -142,7 +144,7 @@ Symptom, cause, fix: [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ---
 
-<sub>Originally confirmed in-game on Nobara 43, GE-Proton 11, PipeWire 1.6.8, PipeASIO 1.5.0, RS_ASIO 0.7.5, Real Tone Cable. The WINEDLLPATH change was checked with a 32-bit ASIO probe on GE-Proton11-7, and the game was then played on it with PipeASIO v1.10.0. Written to work anywhere, tested on that. Ran it somewhere else? Open an issue and tell me if it worked or exploded, both help.</sub>
+<sub>Originally confirmed in-game on Nobara 43, GE-Proton 11, PipeWire 1.6.8, PipeASIO 1.5.0, RS_ASIO 0.7.5, Real Tone Cable. The WINEDLLPATH change was checked with a 32-bit ASIO probe on GE-Proton11-7, and the game was then played on it with PipeASIO v1.10.0. PipeASIO v1.10.1 passed the same probe on GE-Proton11-19 and Proton Experimental, no song played on those yet. Written to work anywhere, tested on that. Ran it somewhere else? Open an issue and tell me if it worked or exploded, both help.</sub>
 
 <sub>None of this is my discovery, I just glued it together and wrote it down. [nizo's](https://codeberg.org/nizo) [guide](https://codeberg.org/nizo/linux-rocksmith) is the only reason this game runs on Linux at all, and he's the one who pointed me at PipeASIO when WineASIO dead-ended. [rein](https://codeberg.org/rein) told me about the Proton ≥ 11 thing, that RS_ASIO has to be 0.7.5, and casually mentioned pipeasio-settings exists, which I'd completely missed (the script doesn't build it anymore, but thanks). [M0n7y5](https://github.com/M0n7y5) makes [PipeASIO](https://github.com/M0n7y5/pipeasio), [mdias](https://github.com/mdias) makes [RS_ASIO](https://github.com/mdias/rs_asio). Built with AI, tested on my own machine. CC BY-SA 4.0, same as nizo's, since it stands on his work.</sub>
 

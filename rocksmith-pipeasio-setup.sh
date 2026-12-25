@@ -337,8 +337,8 @@ Then hit Play. Verify with:
 
 "bufferSwitch" lines mean audio is streaming.
 
-Tune inputs/device/latency by editing ~/.config/pipeasio/config.ini
-(PipeASIO re-reads it live).
+Tune inputs/device/latency by editing ~/.config/pipeasio/config.ini,
+then restart the game (RS_ASIO ignores live changes).
 ${INI_NOTE:+$INI_NOTE
 }To get a newer PipeASIO later, rerun:  $0
 ============================================================
