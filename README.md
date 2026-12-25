@@ -66,7 +66,8 @@ cd rocksmith-linux-pipeasio-guitar-input-fix
 Two things it can't do for you, because they live in Steam's binary config and
 get wiped if Steam's running when you poke it:
 
-1. **Compatibility** → force **GE-Proton 11-4 or newer**. Played on
+1. **Compatibility** → force the Proton the script prints at the end. You want
+   **GE-Proton 11-4 or newer**, or Proton-CachyOS 20261203 or newer. Played on
    GE-Proton11-7. GE-Proton11-19 loads the driver and streams audio in a test
    program, no actual song yet. Skip Valve's own Proton, the game can crash on it
    before you even get a window. [Why GE](docs/gotchas.md).
@@ -116,10 +117,11 @@ The fine print:
   (RS_ASIO says so). Everything else stays. No file yet? Launch the game once,
   quit, rerun.
 
-No paths to fill in. If it can't find Steam, the game, a Proton or a build tool,
-it says what and stops, instead of barreling ahead and handing you a half-wired
-audio stack. No Real Tone cable, or only Protons that can crash the game? It
-warns you and keeps going.
+No paths to fill in. If it can't find Steam, the game or a Proton, it says what
+and stops, instead of barreling ahead and handing you a half-wired audio stack.
+Missing build tools? It tries to install them, that's what the `sudo` prompt is
+for. If that fails, it stops and lists everything it needs. No Real Tone cable,
+or only Protons that can crash the game? It warns you and keeps going.
 
 <img width="209" height="241" alt="1000011101" src="https://github.com/user-attachments/assets/c2e0a63d-b812-47ee-9b9c-15f9241092f1" />
 

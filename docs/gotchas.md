@@ -19,9 +19,10 @@ because Proton searches there first and they'd shadow the new build.
 
 **Some Protons can crash the game before you get a window.** While it looks for
 audio devices, Rocksmith calls a Windows function named
-`SetupDiGetDeviceInterfaceAlias`. Valve's Proton doesn't have it, so the game can
-die right there. GE-Proton has it since 11-4, Proton-CachyOS since 20261203. The
-script skips builds without it, and warns you if that's all you've got.
+`SetupDiGetDeviceInterfaceAlias`. As of December 2026 no Valve Proton has it, so
+the game can die right there. GE-Proton has it since 11-4, Proton-CachyOS since
+20261203. The script skips builds without it, and warns you if that's all you've
+got.
 
 **The Real Tone Cable is mono.** One channel. Set `inputs = 2` and you get this
 beautiful uninterrupted buzz and zero detected notes, and you'll sit there
