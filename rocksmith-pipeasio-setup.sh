@@ -84,15 +84,17 @@ if [ -z "${PROTON:-}" ]; then
   mapfile -t CAND < <( { ls -d "$STEAMROOT"/compatibilitytools.d/*/files 2>/dev/null || true
       for l in "${LIBS[@]}"; do
         ls -d "$l"/steamapps/common/Proton*/files "$l"/steamapps/common/Proton*/dist 2>/dev/null || true
-      done; } | while read -r d; do [ -x "$d/bin/wine" ] && echo "$d"; done )
-  [ "${#CAND[@]}" -gt 0 ] || die "No Proton found. Set PROTON=... and rerun."
+      done; } | while read -r d; do
+        [ -x "$d/bin/wine" ] && ls "$d"/lib*/wine/i386-windows/setupapi.dll >/dev/null 2>&1 && echo "$d"
+      done )
+  [ "${#CAND[@]}" -gt 0 ] || die "No usable Proton found. Install GE-Proton 11-4 or newer (ProtonPlus), or set PROTON=... and rerun."
   mapfile -t USABLE < <(for d in "${CAND[@]}"; do lacks_alias "$d" || echo "$d"; done)
   [ "${#USABLE[@]}" -gt 0 ] || USABLE=("${CAND[@]}")
-  GE=$(printf '%s\n' "${USABLE[@]}" | grep -i -E 'GE-Proton|Proton-GE|CachyOS' | newest || true)
+  GE=$(printf '%s\n' "${USABLE[@]}" | grep -i -E '(GE-Proton|Proton-GE|CachyOS)[^/]*/[^/]*$' | newest || true)
   PROTON="${GE:-$(printf '%s\n' "${USABLE[@]}" | newest)}"
   [ -n "$GE" ] || cat <<'WARN'
 
-   WARNING: no GE-Proton / Proton-CachyOS build found.
+   WARNING: found no GE-Proton / Proton-CachyOS build without the startup crash.
    PipeASIO's 32-bit front end needs PROTON_USE_WOW64=1. Valve builds before
    11.0-1 ignore it, and GE-Proton is the tested runner. Install GE-Proton
    11-4 or newer (ProtonPlus) and rerun.
@@ -111,9 +113,8 @@ if lacks_alias "$PROTON"; then
 WARN
 fi
 
-# ---------- Proton wine dll dirs (layout varies: lib/wine vs lib64/wine) ----------
-find_dir() {  # $1 root, $2 dirname — must be wine's own dir, not dxvk/vkd3d/d7vk/nvapi/icu
-  find "$1"/lib "$1"/lib64 "$1"/lib32 -maxdepth 3 -type d -path "*/wine/$2" -print -quit 2>/dev/null
+find_dir() {
+  find "$1"/lib "$1"/lib64 "$1"/lib32 -maxdepth 3 -type d -path "*/wine/$2" -print -quit 2>/dev/null || true
 }
 P_U64=$(find_dir "$PROTON" x86_64-unix)
 P_W64=$(find_dir "$PROTON" x86_64-windows)
@@ -235,11 +236,10 @@ cd /
 purge_proton_copies
 register_pipeasio
 
-# ---------- RS_ASIO (0.7.5+ required for Proton 11 / WoW64) ----------
 say "installing RS_ASIO"
 RS_URL=$(curl -fsSL https://api.github.com/repos/mdias/rs_asio/releases/latest \
-  | grep -oP '"browser_download_url":\s*"\K[^"]+\.zip')
-[ -n "$RS_URL" ] || die "Could not resolve the RS_ASIO download URL."
+  | grep -oP '"browser_download_url":\s*"\K[^"]+\.zip') || true
+[ -n "$RS_URL" ] || die "Could not resolve the RS_ASIO download URL from the GitHub API (rate limit or network?)."
 RSTMP=$(mktemp -d)
 curl -fsSL "$RS_URL" -o "$RSTMP/rs.zip"
 unzip -oq "$RSTMP/rs.zip" -d "$RSTMP/x"
