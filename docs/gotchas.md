@@ -9,6 +9,12 @@ kind of mad. Plot twist: Valve says 11.0-1 and newer honor it (commit
 `4cc52e80`), so no clue what happened there. Old build, misread log, who knows.
 GE is what I actually tested. Use GE.
 
+Valve's Proton also has no `SetupDiGetDeviceInterfaceAlias`, a Windows function
+the game calls while it looks for audio devices. So it can crash at startup and
+you never even see a window. GE-Proton has it since 11-4, Proton-CachyOS since
+20261203. The script skips builds without it, and warns you if that's all you've
+got.
+
 **You have to pass `WINEDLLPATH` yourself.** Proton used to throw away the one
 you set, so this guide used to copy files into the Proton folder and make you
 redo it after every update. Valve 11.0-1+ (commit `cf186442`) and GE-Proton11-7

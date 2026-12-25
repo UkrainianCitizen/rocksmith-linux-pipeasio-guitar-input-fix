@@ -71,7 +71,7 @@ PFX="$LIB/steamapps/compatdata/$APPID/pfx"
 [ -d "$PFX" ]  || die "Prefix missing — launch the game once from Steam, quit, rerun."
 say "game:   $GAME"
 
-# ---------- Proton: prefer newest GE/CachyOS (the tested runners; Valve builds before 11.0-1 ignore PROTON_USE_WOW64) ----------
+lacks_alias() { grep -qs __wine_stub_SetupDiGetDeviceInterfaceAlias "$1"/lib*/wine/i386-windows/setupapi.dll; }
 newest() {  # stdin: Proton files dirs. Highest build timestamp in <parent>/version, else sort -V
   local d t
   while read -r d; do
@@ -81,24 +81,35 @@ newest() {  # stdin: Proton files dirs. Highest build timestamp in <parent>/vers
   done | sort -k1,1n -k2V | tail -1 | cut -d' ' -f2-
 }
 if [ -z "${PROTON:-}" ]; then
-  mapfile -t CAND < <( { ls -d "$STEAMROOT"/compatibilitytools.d/*/files 2>/dev/null
+  mapfile -t CAND < <( { ls -d "$STEAMROOT"/compatibilitytools.d/*/files 2>/dev/null || true
       for l in "${LIBS[@]}"; do
-        ls -d "$l"/steamapps/common/Proton*/files "$l"/steamapps/common/Proton*/dist 2>/dev/null
+        ls -d "$l"/steamapps/common/Proton*/files "$l"/steamapps/common/Proton*/dist 2>/dev/null || true
       done; } | while read -r d; do [ -x "$d/bin/wine" ] && echo "$d"; done )
   [ "${#CAND[@]}" -gt 0 ] || die "No Proton found. Set PROTON=... and rerun."
-  GE=$(printf '%s\n' "${CAND[@]}" | grep -i -E 'GE-Proton|Proton-GE|CachyOS' | newest || true)
-  PROTON="${GE:-$(printf '%s\n' "${CAND[@]}" | newest)}"
+  mapfile -t USABLE < <(for d in "${CAND[@]}"; do lacks_alias "$d" || echo "$d"; done)
+  [ "${#USABLE[@]}" -gt 0 ] || USABLE=("${CAND[@]}")
+  GE=$(printf '%s\n' "${USABLE[@]}" | grep -i -E 'GE-Proton|Proton-GE|CachyOS' | newest || true)
+  PROTON="${GE:-$(printf '%s\n' "${USABLE[@]}" | newest)}"
   [ -n "$GE" ] || cat <<'WARN'
 
    WARNING: no GE-Proton / Proton-CachyOS build found.
    PipeASIO's 32-bit front end needs PROTON_USE_WOW64=1. Valve builds before
-   11.0-1 ignore it, and GE-Proton is the tested runner. Install GE-Proton 11.x
-   (ProtonPlus) and rerun.
+   11.0-1 ignore it, and GE-Proton is the tested runner. Install GE-Proton
+   11-4 or newer (ProtonPlus) and rerun.
 
 WARN
 fi
 [ -x "$PROTON/bin/wine" ] || die "PROTON invalid: $PROTON"
 say "proton: $PROTON"
+if lacks_alias "$PROTON"; then
+  cat <<'WARN'
+
+   WARNING: Rocksmith can crash at startup on this Proton, before any window.
+   Its setupapi.dll has no SetupDiGetDeviceInterfaceAlias, which the game's
+   audio code calls. Install GE-Proton 11-4 or newer (ProtonPlus) and rerun.
+
+WARN
+fi
 
 # ---------- Proton wine dll dirs (layout varies: lib/wine vs lib64/wine) ----------
 find_dir() {  # $1 root, $2 dirname — must be wine's own dir, not dxvk/vkd3d/d7vk/nvapi/icu
