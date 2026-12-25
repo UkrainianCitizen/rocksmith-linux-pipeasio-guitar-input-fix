@@ -1,4 +1,4 @@
-# Three things that will absolutely get you
+# Four things that will absolutely get you
 
 **Valve's Proton ignored the flag on me.** You set `PROTON_USE_WOW64=1`, Valve's
 `11.0-100` looks at it, and does nothing. No error. No warning. Nothing in the
@@ -9,12 +9,6 @@ kind of mad. Plot twist: Valve says 11.0-1 and newer honor it (commit
 `4cc52e80`), so no clue what happened there. Old build, misread log, who knows.
 GE is what I actually tested. Use GE.
 
-Valve's Proton also has no `SetupDiGetDeviceInterfaceAlias`, a Windows function
-the game calls while it looks for audio devices. So it can crash at startup and
-you never even see a window. GE-Proton has it since 11-4, Proton-CachyOS since
-20261203. The script skips builds without it, and warns you if that's all you've
-got.
-
 **You have to pass `WINEDLLPATH` yourself.** Proton used to throw away the one
 you set, so this guide used to copy files into the Proton folder and make you
 redo it after every update. Valve 11.0-1+ (commit `cf186442`) and GE-Proton11-7
@@ -22,6 +16,12 @@ keep it now. So the driver stays in `~/.local/lib/wine` and the launch options
 point at it. Forget the `WINEDLLPATH` part and PipeASIO won't load, same symptom
 as above. The script also deletes old PipeASIO copies from the Proton tree,
 because Proton searches there first and they'd shadow the new build.
+
+**Some Protons can crash the game before you get a window.** While it looks for
+audio devices, Rocksmith calls a Windows function named
+`SetupDiGetDeviceInterfaceAlias`. Valve's Proton doesn't have it, so the game can
+die right there. GE-Proton has it since 11-4, Proton-CachyOS since 20261203. The
+script skips builds without it, and warns you if that's all you've got.
 
 **The Real Tone Cable is mono.** One channel. Set `inputs = 2` and you get this
 beautiful uninterrupted buzz and zero detected notes, and you'll sit there

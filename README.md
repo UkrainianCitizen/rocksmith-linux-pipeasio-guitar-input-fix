@@ -8,7 +8,7 @@ That's it, that's the repo.
 - [Why this exists](#why-this-exists)
 - [Setup](#setup)
 - [What the script does](#what-the-script-does)
-- [Three things that will absolutely get you](#three-things-that-will-absolutely-get-you)
+- [Four things that will absolutely get you](#four-things-that-will-absolutely-get-you)
 - [Tuning latency](#tuning-latency)
 - [Contributing](#contributing)
 - [Skip the intro (optional)](#skip-the-intro-optional)
@@ -84,9 +84,10 @@ Hit Play, run the calibration, go be a rockstar alone in your room.
 Proton updates don't touch it. The driver lives in `~/.local`, not in the Proton
 folder. `--reapply` is a no-op now, kept so old habits don't explode.
 
-> Heads up, the full run works start to finish on my machine: guitar detected,
-> audio streaming. It has never run on a clean box. Read the script first. It's
-> short. I'm not your dad.
+> Heads up, an earlier version of this script ran start to finish on my machine:
+> guitar detected, audio streaming. The current one I've only tested in pieces.
+> Neither has ever run on a clean box. Read the script first. It's short. I'm not
+> your dad.
 
 ---
 
@@ -100,6 +101,8 @@ you stashed the game.
 
 The fine print:
 
+- Picks your newest GE-Proton or Proton-CachyOS, and skips builds that can crash
+  the game at startup. [Which ones](docs/gotchas.md).
 - PipeASIO builds from the latest release tag, not whatever's on `HEAD` that
   morning.
 - Needs i686 **and** x86_64 MinGW gcc and g++. No Qt, no yaml-cpp, no
@@ -113,16 +116,18 @@ The fine print:
   (RS_ASIO says so). Everything else stays. No file yet? Launch the game once,
   quit, rerun.
 
-No paths to fill in. If it can't find something it says what and stops, instead
-of barreling ahead and handing you a half-wired audio stack.
+No paths to fill in. If it can't find Steam, the game, a Proton or a build tool,
+it says what and stops, instead of barreling ahead and handing you a half-wired
+audio stack. No Real Tone cable, or only Protons that can crash the game? It
+warns you and keeps going.
 
 <img width="209" height="241" alt="1000011101" src="https://github.com/user-attachments/assets/c2e0a63d-b812-47ee-9b9c-15f9241092f1" />
 
 ---
 
-## Three things that will absolutely get you
+## Four things that will absolutely get you
 
-Two Proton traps and one cable. [docs/gotchas.md](docs/gotchas.md). Read it
+Three Proton traps and one cable. [docs/gotchas.md](docs/gotchas.md). Read it
 before you lose a weekend.
 
 ## Tuning latency
