@@ -80,12 +80,16 @@ newest() {  # stdin: Proton files dirs. Highest build timestamp in <parent>/vers
     printf '%s %s\n' "$t" "$d"
   done | sort -k1,1n -k2V | tail -1 | cut -d' ' -f2-
 }
+find_dir() {
+  find "$1"/lib "$1"/lib64 "$1"/lib32 -maxdepth 3 -type d -path "*/wine/$2" -print -quit 2>/dev/null || true
+}
 if [ -z "${PROTON:-}" ]; then
   mapfile -t CAND < <( { ls -d "$STEAMROOT"/compatibilitytools.d/*/files 2>/dev/null || true
       for l in "${LIBS[@]}"; do
         ls -d "$l"/steamapps/common/Proton*/files "$l"/steamapps/common/Proton*/dist 2>/dev/null || true
       done; } | while read -r d; do
-        [ -x "$d/bin/wine" ] && ls "$d"/lib*/wine/i386-windows/setupapi.dll >/dev/null 2>&1 && echo "$d"
+        [ -x "$d/bin/wine" ] && ls "$d"/lib*/wine/i386-windows/setupapi.dll >/dev/null 2>&1 \
+          && [ -n "$(find_dir "$d" x86_64-unix)" ] && [ -n "$(find_dir "$d" x86_64-windows)" ] && echo "$d"
       done )
   [ "${#CAND[@]}" -gt 0 ] || die "No usable Proton found. Install GE-Proton 11-4 or newer (ProtonPlus), or set PROTON=... and rerun."
   mapfile -t USABLE < <(for d in "${CAND[@]}"; do lacks_alias "$d" || echo "$d"; done)
@@ -113,9 +117,6 @@ if lacks_alias "$PROTON"; then
 WARN
 fi
 
-find_dir() {
-  find "$1"/lib "$1"/lib64 "$1"/lib32 -maxdepth 3 -type d -path "*/wine/$2" -print -quit 2>/dev/null || true
-}
 P_U64=$(find_dir "$PROTON" x86_64-unix)
 P_W64=$(find_dir "$PROTON" x86_64-windows)
 P_W32=$(find_dir "$PROTON" i386-windows)

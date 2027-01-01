@@ -5,7 +5,7 @@
 # the setup script, so they cannot drift.
 set -euo pipefail
 
-SCRIPT="$(cd "$(dirname "$0")/.." && pwd)/rocksmith-pipeasio-setup.sh"
+SCRIPT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)/rocksmith-pipeasio-setup.sh"
 die() { printf '\n!! %s\n' "$*" >&2; exit 1; }
 say() { printf '\n>> %s\n' "$*"; }
 
